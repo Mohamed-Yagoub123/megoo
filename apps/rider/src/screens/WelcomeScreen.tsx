@@ -1,10 +1,12 @@
+import { StatusBar } from "expo-status-bar";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { StatusBar } from "expo-status-bar";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import { PrimaryButton } from "../components/ui/PrimaryButton";
 import { useAuth } from "../context/AuthContext";
 import type { RootStackParamList } from "../navigation/types";
 import { setAppLanguage } from "../../i18n/config";
@@ -13,99 +15,163 @@ import { theme } from "../theme";
 export function WelcomeScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { signIn } = useAuth();
+  const { signInAsGuest } = useAuth();
+  const [busy, setBusy] = React.useState(false);
   const isAr = i18n.language.startsWith("ar");
 
-  const goMain = React.useCallback(() => {
-    signIn();
-    navigation.reset({ index: 0, routes: [{ name: "Main" }] });
-  }, [navigation, signIn]);
+  const goGuest = React.useCallback(async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await signInAsGuest();
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, signInAsGuest]);
 
   return (
-    <View style={styles.container}>
+    <View style={styles.root}>
       <StatusBar style="light" />
-      <Text style={styles.title}>{t("title")}</Text>
-      <Text style={styles.sub}>{t("tagline")}</Text>
+      <View style={styles.glowTop} />
+      <View style={styles.glowBottom} />
+      <View style={styles.ring} />
 
-      <Pressable style={({ pressed }) => [styles.primaryBtn, pressed && styles.pressed]} onPress={() => navigation.navigate("Phone")}>
-        <Text style={styles.primaryBtnText}>{t("welcome_continue")}</Text>
-      </Pressable>
+      <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+        <View style={styles.topBar}>
+          <Pressable
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.langChip, pressed && styles.pressed]}
+            onPress={() => void setAppLanguage(isAr ? "en" : "ar")}
+          >
+            <Text style={styles.langChipText}>{isAr ? t("toggle_en") : t("toggle_ar")}</Text>
+          </Pressable>
+        </View>
 
-      <Pressable style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]} onPress={goMain}>
-        <Text style={styles.secondaryBtnText}>{t("welcome_skip")}</Text>
-      </Pressable>
+        <View style={styles.hero}>
+          <View style={styles.mark}>
+            <Text style={styles.markLetter}>M</Text>
+          </View>
+          <Text style={styles.brand}>Megoo</Text>
+          <Text style={styles.sub}>{t("tagline")}</Text>
+        </View>
 
-      <Pressable
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
-        onPress={() => void setAppLanguage(isAr ? "en" : "ar")}
-      >
-        <Text style={styles.toggleText}>{isAr ? t("toggle_en") : t("toggle_ar")}</Text>
-      </Pressable>
+        <View style={styles.actions}>
+          <PrimaryButton
+            label={t("welcome_continue")}
+            variant="secondary"
+            onPress={() => navigation.navigate("Phone")}
+            style={styles.primaryCta}
+            disabled={busy}
+          />
+          <PrimaryButton
+            label={t("welcome_skip")}
+            variant="ghost"
+            loading={busy}
+            onPress={() => void goGuest()}
+          />
+        </View>
+      </SafeAreaView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: theme.primary,
+    backgroundColor: theme.primaryDeep,
+  },
+  glowTop: {
+    position: "absolute",
+    top: -80,
+    end: -40,
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  glowBottom: {
+    position: "absolute",
+    bottom: 40,
+    start: -90,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: "rgba(255,255,255,0.05)",
+  },
+  ring: {
+    position: "absolute",
+    top: "28%",
+    alignSelf: "center",
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
+  },
+  safe: {
+    flex: 1,
+    paddingHorizontal: theme.space.lg,
+  },
+  topBar: {
+    alignItems: "flex-end",
+    paddingTop: theme.space.sm,
+  },
+  langChip: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: theme.radiusXl,
+    borderWidth: 1,
+    borderColor: theme.borderLight,
+    backgroundColor: "rgba(255,255,255,0.06)",
+  },
+  langChipText: {
+    color: theme.white,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  hero: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingBottom: 24,
+  },
+  mark: {
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    backgroundColor: theme.white,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 24,
+    marginBottom: 18,
+    ...theme.shadow.card,
   },
-  title: {
+  markLetter: {
+    color: theme.primary,
+    fontSize: 34,
+    fontWeight: "800",
+  },
+  brand: {
     color: theme.white,
-    fontSize: 26,
-    fontWeight: "700",
-    marginBottom: 8,
-    textAlign: "center",
+    fontSize: 44,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+    marginBottom: 14,
   },
   sub: {
     color: theme.muted,
-    fontSize: 15,
-    textAlign: "center",
-    lineHeight: 22,
-    marginBottom: 32,
-  },
-  primaryBtn: {
-    alignSelf: "stretch",
-    backgroundColor: theme.white,
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: "center",
-    marginBottom: 12,
-    maxWidth: 400,
-  },
-  primaryBtnText: {
-    color: theme.primary,
     fontSize: 16,
-    fontWeight: "700",
+    textAlign: "center",
+    lineHeight: 24,
+    maxWidth: 320,
+    paddingHorizontal: 8,
   },
-  secondaryBtn: {
+  actions: {
+    paddingBottom: theme.space.md,
+    gap: 4,
+  },
+  primaryCta: {
     alignSelf: "stretch",
-    paddingVertical: 12,
-    alignItems: "center",
-    marginBottom: 28,
-  },
-  secondaryBtnText: {
-    color: theme.muted,
-    fontSize: 15,
-    fontWeight: "600",
-    textDecorationLine: "underline",
-  },
-  toggle: {
-    marginTop: "auto",
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderColor: theme.borderLight,
-    borderRadius: 8,
-  },
-  toggleText: {
-    color: theme.white,
-    fontSize: 15,
-    fontWeight: "600",
+    marginBottom: 4,
   },
   pressed: { opacity: 0.88 },
 });

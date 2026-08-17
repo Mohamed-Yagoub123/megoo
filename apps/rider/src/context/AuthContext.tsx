@@ -1,23 +1,110 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+const STORAGE_KEY = "megoo.rider.auth.v1";
+
+export type AuthSession = {
+  token: string;
+  phone: string | null;
+  isGuest: boolean;
+};
+
+type SignInInput = {
+  token: string;
+  phone?: string | null;
+  isGuest?: boolean;
+};
 
 type AuthContextValue = {
+  isReady: boolean;
+  isSignedIn: boolean;
   token: string | null;
-  signIn: (token?: string) => void;
-  signOut: () => void;
+  phone: string | null;
+  isGuest: boolean;
+  signIn: (input: SignInInput) => Promise<void>;
+  signInAsGuest: () => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(null);
+async function loadSession(): Promise<AuthSession | null> {
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AuthSession>;
+    if (!parsed || typeof parsed.token !== "string" || !parsed.token) return null;
+    return {
+      token: parsed.token,
+      phone: typeof parsed.phone === "string" ? parsed.phone : null,
+      isGuest: Boolean(parsed.isGuest),
+    };
+  } catch {
+    return null;
+  }
+}
 
-  const value = useMemo(
+async function saveSession(session: AuthSession): Promise<void> {
+  await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+}
+
+async function clearSession(): Promise<void> {
+  await AsyncStorage.removeItem(STORAGE_KEY);
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [isReady, setIsReady] = useState(false);
+  const [session, setSession] = useState<AuthSession | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const stored = await loadSession();
+      if (!cancelled) {
+        setSession(stored);
+        setIsReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const signIn = useCallback(async (input: SignInInput) => {
+    const next: AuthSession = {
+      token: input.token,
+      phone: input.phone?.trim() || null,
+      isGuest: Boolean(input.isGuest),
+    };
+    await saveSession(next);
+    setSession(next);
+  }, []);
+
+  const signInAsGuest = useCallback(async () => {
+    await signIn({
+      token: `guest-${Date.now()}`,
+      phone: null,
+      isGuest: true,
+    });
+  }, [signIn]);
+
+  const signOut = useCallback(async () => {
+    await clearSession();
+    setSession(null);
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
     () => ({
-      token,
-      signIn: (t = "demo-session") => setToken(t),
-      signOut: () => setToken(null),
+      isReady,
+      isSignedIn: Boolean(session?.token),
+      token: session?.token ?? null,
+      phone: session?.phone ?? null,
+      isGuest: Boolean(session?.isGuest),
+      signIn,
+      signInAsGuest,
+      signOut,
     }),
-    [token],
+    [isReady, session, signIn, signInAsGuest, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

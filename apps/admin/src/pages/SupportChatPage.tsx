@@ -69,7 +69,6 @@ export function SupportChatPage() {
   return (
     <div className="admin-page admin-support-chat">
       <h1 className="admin-page__title">{t("page_support_chat_title")}</h1>
-      <p className="admin-page__intro">{t("support_chat_intro")}</p>
 
       {error ? <p className="admin-support-chat__error">{error}</p> : null}
 

@@ -34,19 +34,28 @@ export function EarningsScreen() {
         data={MOCK_EARNINGS_TODAY}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <View style={styles.row}>
             <View style={styles.rowTop}>
-              <Text style={styles.tripId}>{item.id}</Text>
               <Text style={styles.time}>{item.completedAtLabel}</Text>
+              <Text style={styles.fare}>{formatSdg(item.fareSdg)}</Text>
             </View>
             <Text style={styles.route} numberOfLines={2}>
-              {item.pickup} → {item.dropoff}
+              {item.pickup}
             </Text>
-            <Text style={styles.fare}>{formatSdg(item.fareSdg)}</Text>
+            <View style={styles.routeArrowRow}>
+              <View style={styles.routeDot} />
+              <View style={styles.routeLine} />
+              <View style={[styles.routeDot, styles.routeDotEnd]} />
+            </View>
+            <Text style={styles.route} numberOfLines={2}>
+              {item.dropoff}
+            </Text>
+            <Text style={styles.tripId}>{item.id}</Text>
           </View>
         )}
-        ListFooterComponent={<Text style={styles.footer}>{t("earnings_stub_footer")}</Text>}
+        ListFooterComponent={null}
       />
     </SafeAreaView>
   );
@@ -58,96 +67,112 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
   },
   screenTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: theme.text,
-    marginBottom: 12,
-    marginTop: 4,
-    paddingHorizontal: 16,
-  },
-  summary: {
-    marginHorizontal: 16,
-    marginBottom: 16,
-    backgroundColor: theme.white,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-  },
-  period: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: theme.textMuted,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: 6,
-  },
-  total: {
     fontSize: 28,
     fontWeight: "800",
-    color: theme.primary,
-    marginBottom: 4,
+    color: theme.text,
+    marginBottom: 14,
+    marginTop: 4,
+    paddingHorizontal: theme.space.md,
+    letterSpacing: -0.4,
+  },
+  summary: {
+    marginHorizontal: theme.space.md,
+    marginBottom: 18,
+    backgroundColor: theme.primary,
+    borderRadius: theme.radiusLg,
+    padding: 18,
+    ...theme.shadow.card,
+  },
+  period: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: theme.mutedSoft,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+    marginBottom: 8,
+  },
+  total: {
+    fontSize: 32,
+    fontWeight: "800",
+    color: theme.white,
+    marginBottom: 6,
+    letterSpacing: -0.5,
   },
   summaryHint: {
     fontSize: 13,
-    color: theme.textMuted,
+    color: theme.muted,
     lineHeight: 18,
   },
   sectionLabel: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "700",
     color: theme.textMuted,
-    paddingHorizontal: 16,
-    marginBottom: 8,
+    paddingHorizontal: theme.space.md,
+    marginBottom: 10,
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
   list: {
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.space.md,
     paddingBottom: 32,
     flexGrow: 1,
   },
   row: {
-    backgroundColor: theme.white,
-    borderRadius: 12,
+    backgroundColor: theme.surfaceElevated,
+    borderRadius: theme.radiusMd,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.borderSubtle,
     padding: 14,
     marginBottom: 10,
+    ...theme.shadow.soft,
   },
   rowTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 6,
+    marginBottom: 10,
   },
   tripId: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: theme.primary,
+    marginTop: 12,
+    fontSize: 12,
+    fontWeight: "600",
+    color: theme.textMuted,
   },
   time: {
     fontSize: 13,
     color: theme.textMuted,
+    fontWeight: "600",
   },
   route: {
     fontSize: 15,
-    fontWeight: "600",
-    color: theme.text,
-    lineHeight: 20,
-    marginBottom: 8,
-  },
-  fare: {
-    fontSize: 15,
     fontWeight: "700",
     color: theme.text,
+    lineHeight: 21,
   },
-  footer: {
-    fontSize: 12,
-    color: theme.textMuted,
-    textAlign: "center",
-    marginTop: 8,
-    lineHeight: 17,
-    paddingHorizontal: 8,
+  routeArrowRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 8,
+    paddingStart: 4,
+  },
+  routeDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: theme.primary,
+  },
+  routeDotEnd: {
+    backgroundColor: theme.success,
+  },
+  routeLine: {
+    width: 18,
+    height: 2,
+    backgroundColor: theme.border,
+    marginHorizontal: 4,
+  },
+  fare: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: theme.primary,
   },
 });

@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
-const API_PORT = 3000;
+const API_PORT = 3001;
 
 function stripTrailingSlash(url: string): string {
   return url.replace(/\/$/, "");

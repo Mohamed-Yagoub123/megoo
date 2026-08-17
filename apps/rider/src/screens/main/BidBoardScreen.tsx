@@ -226,8 +226,6 @@ export function BidBoardScreen() {
             ) : null}
           </>
         )}
-
-        <Text style={styles.footerInline}>{t("bid_footer_demo_flow")}</Text>
       </ScrollView>
     </View>
   );
@@ -243,42 +241,43 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 18,
-    paddingVertical: 14,
-    backgroundColor: "#FEF3C7",
-    borderBottomWidth: 1,
-    borderBottomColor: "#FCD34D",
+    paddingVertical: 16,
+    backgroundColor: theme.primary,
   },
   timerLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: theme.text,
+    color: theme.muted,
   },
   timer: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "800",
-    color: theme.primary,
+    color: theme.white,
+    letterSpacing: 0.5,
   },
   scroll: {
     paddingHorizontal: 18,
-    paddingTop: 16,
+    paddingTop: 18,
     paddingBottom: 32,
   },
   section: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 18,
+    fontWeight: "800",
     color: theme.text,
-    marginBottom: 12,
+    marginBottom: 14,
+    letterSpacing: -0.2,
   },
   metaRow: {
     marginBottom: 12,
     paddingBottom: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: theme.borderSubtle,
   },
   metaLab: {
     fontSize: 12,
     color: theme.textMuted,
     marginBottom: 4,
+    fontWeight: "600",
   },
   metaVal: {
     fontSize: 16,
@@ -293,21 +292,22 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   optionCard: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    backgroundColor: theme.white,
-    paddingVertical: 14,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1.5,
+    borderColor: theme.border,
+    backgroundColor: theme.surfaceElevated,
+    paddingVertical: 16,
     paddingHorizontal: 16,
     marginBottom: 10,
+    ...theme.shadow.soft,
   },
   optionCardChosen: {
     borderColor: theme.primary,
     borderWidth: 2,
-    backgroundColor: "rgba(59, 130, 246, 0.06)",
+    backgroundColor: theme.primarySoft,
   },
   optionCardMuted: {
-    opacity: 0.55,
+    opacity: 0.5,
   },
   optionCardPressed: {
     opacity: 0.92,
@@ -325,9 +325,11 @@ const styles = StyleSheet.create({
   waitOpinions: {
     marginTop: 8,
     marginBottom: 12,
-    padding: 14,
-    backgroundColor: "#F1F5F9",
-    borderRadius: 12,
+    padding: 16,
+    backgroundColor: theme.primarySoft,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1,
+    borderColor: "rgba(30, 58, 95, 0.1)",
   },
   waitOpinionsTitle: {
     fontSize: 14,
@@ -342,30 +344,30 @@ const styles = StyleSheet.create({
   },
   chosenBanner: {
     marginTop: 12,
-    padding: 14,
-    borderRadius: 12,
-    backgroundColor: "rgba(34, 197, 94, 0.12)",
+    padding: 16,
+    borderRadius: theme.radiusMd,
+    backgroundColor: theme.successSoft,
     borderWidth: 1,
-    borderColor: "rgba(34, 197, 94, 0.35)",
+    borderColor: "rgba(15, 118, 110, 0.28)",
   },
   chosenTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: theme.text,
+    color: theme.success,
     marginBottom: 6,
   },
   chosenSub: {
     fontSize: 14,
-    color: theme.textMuted,
+    color: theme.text,
     lineHeight: 20,
   },
   doneBanner: {
     marginTop: 16,
     padding: 16,
-    borderRadius: 12,
-    backgroundColor: "#E0E7EF",
+    borderRadius: theme.radiusMd,
+    backgroundColor: theme.primarySoft,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
+    borderColor: theme.border,
   },
   doneTitle: {
     fontSize: 16,
@@ -392,13 +394,6 @@ const styles = StyleSheet.create({
   warn: {
     marginTop: 12,
     fontSize: 13,
-    color: "#B45309",
-  },
-  footerInline: {
-    marginTop: 20,
-    fontSize: 12,
-    color: theme.textMuted,
-    textAlign: "center",
-    lineHeight: 18,
+    color: theme.warning,
   },
 });

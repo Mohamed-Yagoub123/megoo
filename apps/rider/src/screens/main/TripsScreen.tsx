@@ -48,7 +48,7 @@ export function TripsScreen() {
     ({ item }: { item: TripRecord }) => (
       <View style={styles.card}>
         <View style={styles.cardTop}>
-          <Text style={styles.tripId}>{item.id}</Text>
+          <Text style={styles.date}>{item.dateLabel}</Text>
           <View
             style={[
               styles.badge,
@@ -65,13 +65,21 @@ export function TripsScreen() {
             </Text>
           </View>
         </View>
-        <Text style={styles.date}>{item.dateLabel}</Text>
         <Text style={styles.route} numberOfLines={2}>
-          {item.pickup} → {item.dropoff}
+          {item.pickup}
         </Text>
-        <Text style={styles.fare}>
-          {t("trips_fare_label")}: {item.fareLabel}
+        <View style={styles.routeArrowRow}>
+          <View style={styles.routeDot} />
+          <View style={styles.routeLine} />
+          <View style={[styles.routeDot, styles.routeDotEnd]} />
+        </View>
+        <Text style={styles.route} numberOfLines={2}>
+          {item.dropoff}
         </Text>
+        <View style={styles.cardBottom}>
+          <Text style={styles.tripId}>{item.id}</Text>
+          <Text style={styles.fare}>{item.fareLabel}</Text>
+        </View>
       </View>
     ),
     [t],
@@ -103,7 +111,6 @@ export function TripsScreen() {
             </Pressable>
           ) : null}
         </View>
-        <Text style={styles.hint}>{t("trips_search_hint")}</Text>
       </View>
 
       <FlatList
@@ -131,25 +138,28 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
   },
   header: {
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.space.md,
     paddingBottom: 8,
   },
   title: {
-    fontSize: 22,
-    fontWeight: "700",
+    fontSize: 28,
+    fontWeight: "800",
     color: theme.text,
-    marginBottom: 12,
+    marginBottom: 14,
+    marginTop: 4,
+    letterSpacing: -0.4,
   },
   searchRow: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: theme.white,
+    backgroundColor: theme.surfaceElevated,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
+    borderColor: theme.borderSubtle,
+    borderRadius: theme.radiusMd,
     paddingStart: 12,
     paddingEnd: 8,
-    minHeight: 46,
+    minHeight: 48,
+    ...theme.shadow.soft,
   },
   searchIcon: {
     marginEnd: 8,
@@ -164,53 +174,48 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   clearPressed: { opacity: 0.7 },
-  hint: {
-    marginTop: 8,
-    fontSize: 12,
-    color: theme.textMuted,
-    lineHeight: 16,
-  },
   listContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.space.md,
     paddingBottom: 24,
     flexGrow: 1,
   },
   card: {
-    backgroundColor: theme.white,
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 10,
+    backgroundColor: theme.surfaceElevated,
+    borderRadius: theme.radiusMd,
+    padding: 16,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.borderSubtle,
+    ...theme.shadow.soft,
   },
   cardTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 6,
+    marginBottom: 12,
   },
   tripId: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: theme.primary,
+    fontSize: 12,
+    fontWeight: "600",
+    color: theme.textMuted,
   },
   badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   badgeOk: {
-    backgroundColor: "rgba(34, 197, 94, 0.15)",
+    backgroundColor: theme.successSoft,
   },
   badgeDanger: {
-    backgroundColor: "rgba(220, 38, 38, 0.12)",
+    backgroundColor: theme.dangerSoft,
   },
   badgeText: {
     fontSize: 11,
     fontWeight: "700",
   },
   badgeTextOk: {
-    color: "#15803D",
+    color: theme.success,
   },
   badgeTextDanger: {
     color: theme.danger,
@@ -218,18 +223,49 @@ const styles = StyleSheet.create({
   date: {
     fontSize: 13,
     color: theme.textMuted,
-    marginBottom: 6,
+    fontWeight: "600",
   },
   route: {
     fontSize: 15,
-    fontWeight: "600",
+    fontWeight: "700",
     color: theme.text,
-    lineHeight: 20,
-    marginBottom: 8,
+    lineHeight: 21,
+  },
+  routeArrowRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 8,
+    paddingStart: 4,
+  },
+  routeDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: theme.primary,
+  },
+  routeDotEnd: {
+    backgroundColor: theme.success,
+  },
+  routeLine: {
+    flex: 0,
+    width: 18,
+    height: 2,
+    backgroundColor: theme.border,
+    marginHorizontal: 4,
+  },
+  cardBottom: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: theme.borderSubtle,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   fare: {
-    fontSize: 14,
-    color: theme.textMuted,
+    fontSize: 16,
+    fontWeight: "800",
+    color: theme.primary,
   },
   emptyWrap: {
     paddingVertical: 48,

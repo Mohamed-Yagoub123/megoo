@@ -51,7 +51,6 @@ export function DynamicPricingScreen() {
           <Text style={styles.bullet}>{t("dp_risk_substitution")}</Text>
         </View>
 
-        <Text style={styles.footer}>{t("dp_footer_pilot")}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -80,25 +79,26 @@ const styles = StyleSheet.create({
     color: theme.primary,
     marginBottom: 18,
     fontWeight: "600",
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    backgroundColor: "rgba(59, 130, 246, 0.08)",
-    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    backgroundColor: theme.primarySoft,
+    borderRadius: theme.radiusMd,
     borderWidth: 1,
-    borderColor: "rgba(59, 130, 246, 0.25)",
+    borderColor: "rgba(30, 58, 95, 0.15)",
   },
   card: {
-    backgroundColor: theme.white,
-    borderRadius: 14,
+    backgroundColor: theme.surfaceElevated,
+    borderRadius: theme.radiusMd,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.borderSubtle,
     padding: 16,
     marginBottom: 14,
+    ...theme.shadow.soft,
   },
   h2: {
     fontSize: 17,
     fontWeight: "800",
-    color: theme.text,
+    color: theme.primary,
     marginBottom: 10,
   },
   p: {
@@ -113,12 +113,5 @@ const styles = StyleSheet.create({
     color: theme.text,
     marginBottom: 10,
     paddingStart: 4,
-  },
-  footer: {
-    fontSize: 12,
-    lineHeight: 18,
-    color: theme.textMuted,
-    marginTop: 4,
-    fontStyle: "italic",
   },
 });

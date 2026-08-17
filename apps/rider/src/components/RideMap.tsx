@@ -1,40 +1,24 @@
 import * as Location from "expo-location";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import MapView, {
-  Marker,
-  Polygon,
-  Polyline,
-  PROVIDER_GOOGLE,
-  type Region,
-} from "react-native-maps";
+import { Platform, StyleSheet, Text, View } from "react-native";
+import MapView, { Marker, Polygon, PROVIDER_GOOGLE, type Region } from "react-native-maps";
 
 import type { PilotCity } from "../constants/pilotCities";
 import type { NearbyDriverPin } from "../hooks/useNearbyDriversMock";
 import { theme } from "../theme";
-import { clampLatLng, clampRegionToServiceArea } from "../utils/mapBounds";
-
-export type MapPinMode = "pickup" | "dropoff";
-
-export type MapLatLng = { latitude: number; longitude: number };
+import { clampRegionToServiceArea } from "../utils/mapBounds";
 
 type Props = {
   city: PilotCity;
   drivers: NearbyDriverPin[];
-  pickupCoord: MapLatLng | null;
-  dropoffCoord: MapLatLng | null;
-  pinMode: MapPinMode;
-  onPinModeChange: (mode: MapPinMode) => void;
-  onApplyPickup: (coord: MapLatLng) => void;
-  onApplyDropoff: (coord: MapLatLng) => void;
 };
 
 function initialRegionForCity(city: PilotCity): Region {
-  const latD = Math.min(0.07, city.maxLatitudeDelta * 0.45);
+  const latD = Math.min(0.2, city.maxLatitudeDelta * 0.55);
   const lngD = Math.min(
-    0.07,
-    (city.bounds.maxLongitude - city.bounds.minLongitude) * 0.45,
+    0.2,
+    (city.bounds.maxLongitude - city.bounds.minLongitude) * 0.55,
   );
   return clampRegionToServiceArea(
     {
@@ -57,16 +41,7 @@ function serviceAreaPolygon(city: PilotCity) {
   ];
 }
 
-export function RideMap({
-  city,
-  drivers,
-  pickupCoord,
-  dropoffCoord,
-  pinMode,
-  onPinModeChange,
-  onApplyPickup,
-  onApplyDropoff,
-}: Props) {
+export function RideMap({ city, drivers }: Props) {
   const { t } = useTranslation();
   const mapRef = React.useRef<MapView>(null);
   const [region, setRegion] = React.useState<Region>(() => initialRegionForCity(city));
@@ -126,53 +101,6 @@ export function RideMap({
     };
   }, [city]);
 
-  React.useEffect(() => {
-    if (!pickupCoord || !dropoffCoord) return;
-    const tMs = setTimeout(() => {
-      mapRef.current?.fitToCoordinates([pickupCoord, dropoffCoord], {
-        edgePadding: { top: 56, right: 44, bottom: 52, left: 44 },
-        animated: true,
-      });
-    }, 280);
-    return () => clearTimeout(tMs);
-  }, [pickupCoord, dropoffCoord]);
-
-  React.useEffect(() => {
-    if (!pickupCoord || dropoffCoord) return;
-    const base = initialRegionForCity(city);
-    const next = clampRegionToServiceArea(
-      {
-        latitude: pickupCoord.latitude,
-        longitude: pickupCoord.longitude,
-        latitudeDelta: base.latitudeDelta,
-        longitudeDelta: base.longitudeDelta,
-      },
-      city.bounds,
-    );
-    const tMs = setTimeout(() => {
-      mapRef.current?.animateToRegion(next, 350);
-    }, 200);
-    return () => clearTimeout(tMs);
-  }, [pickupCoord, dropoffCoord, city]);
-
-  React.useEffect(() => {
-    if (!dropoffCoord || pickupCoord) return;
-    const base = initialRegionForCity(city);
-    const next = clampRegionToServiceArea(
-      {
-        latitude: dropoffCoord.latitude,
-        longitude: dropoffCoord.longitude,
-        latitudeDelta: base.latitudeDelta,
-        longitudeDelta: base.longitudeDelta,
-      },
-      city.bounds,
-    );
-    const tMs = setTimeout(() => {
-      mapRef.current?.animateToRegion(next, 350);
-    }, 200);
-    return () => clearTimeout(tMs);
-  }, [dropoffCoord, pickupCoord, city]);
-
   const onRegionChangeComplete = React.useCallback(
     (r: Region) => {
       let next = clampRegionToServiceArea(r, city.bounds);
@@ -189,20 +117,6 @@ export function RideMap({
     [city],
   );
 
-  const clampPress = React.useCallback(
-    (coord: MapLatLng): MapLatLng => clampLatLng(coord.latitude, coord.longitude, city.bounds),
-    [city.bounds],
-  );
-
-  const onMapPress = React.useCallback(
-    (e: { nativeEvent: { coordinate: MapLatLng } }) => {
-      const c = clampPress(e.nativeEvent.coordinate);
-      if (pinMode === "pickup") onApplyPickup(c);
-      else onApplyDropoff(c);
-    },
-    [clampPress, pinMode, onApplyPickup, onApplyDropoff],
-  );
-
   if (Platform.OS === "web") {
     return (
       <View style={styles.fallback}>
@@ -213,8 +127,6 @@ export function RideMap({
   }
 
   const poly = serviceAreaPolygon(city);
-  const routeCoords =
-    pickupCoord && dropoffCoord ? [pickupCoord, dropoffCoord] : [];
 
   return (
     <View style={styles.wrap}>
@@ -224,7 +136,6 @@ export function RideMap({
         provider={PROVIDER_GOOGLE}
         region={region}
         onRegionChangeComplete={onRegionChangeComplete}
-        onPress={onMapPress}
         showsUserLocation
         showsMyLocationButton={Platform.OS === "android"}
         rotateEnabled
@@ -238,80 +149,21 @@ export function RideMap({
           strokeWidth={2}
           fillColor="rgba(30, 58, 95, 0.06)"
         />
-        {routeCoords.length === 2 ? (
-          <Polyline
-            coordinates={routeCoords}
-            strokeColor={theme.primary}
-            strokeWidth={3}
-            lineDashPattern={[8, 6]}
-          />
-        ) : null}
         {drivers.map((d) => (
           <Marker
             key={d.id}
             coordinate={{ latitude: d.latitude, longitude: d.longitude }}
             title={t("ride_driver_marker_title")}
             description={t("ride_driver_marker_sub")}
-            pinColor="#0EA5E9"
+            pinColor="#22C55E"
             tracksViewChanges={false}
           />
         ))}
-        {pickupCoord ? (
-          <Marker
-            coordinate={pickupCoord}
-            draggable
-            onDragEnd={(e) => onApplyPickup(clampPress(e.nativeEvent.coordinate))}
-            pinColor="#22C55E"
-            title={t("ride_map_marker_pickup")}
-          />
-        ) : null}
-        {dropoffCoord ? (
-          <Marker
-            coordinate={dropoffCoord}
-            draggable
-            onDragEnd={(e) => onApplyDropoff(clampPress(e.nativeEvent.coordinate))}
-            pinColor="#EF4444"
-            title={t("ride_map_marker_dropoff")}
-          />
-        ) : null}
       </MapView>
-
-      <View style={styles.pinToolbar} pointerEvents="box-none">
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onPinModeChange("pickup")}
-          style={({ pressed }) => [
-            styles.pinChip,
-            pinMode === "pickup" ? styles.pinChipOn : styles.pinChipOff,
-            pressed && styles.pinChipPressed,
-          ]}
-        >
-          <Text style={[styles.pinChipText, pinMode === "pickup" && styles.pinChipTextOn]}>
-            {t("ride_map_mode_pickup")}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onPinModeChange("dropoff")}
-          style={({ pressed }) => [
-            styles.pinChip,
-            pinMode === "dropoff" ? styles.pinChipOn : styles.pinChipOff,
-            pressed && styles.pinChipPressed,
-          ]}
-        >
-          <Text style={[styles.pinChipText, pinMode === "dropoff" && styles.pinChipTextOn]}>
-            {t("ride_map_mode_dropoff")}
-          </Text>
-        </Pressable>
-      </View>
 
       <View style={styles.legend} pointerEvents="none">
         <Text style={styles.legendIcon}>●</Text>
         <Text style={styles.legendText}>{t("ride_drivers_legend")}</Text>
-      </View>
-
-      <View style={styles.pinHint} pointerEvents="none">
-        <Text style={styles.pinHintText}>{t("ride_map_pin_hint")}</Text>
       </View>
 
       {banner !== "none" ? (
@@ -332,9 +184,9 @@ export function RideMap({
 const styles = StyleSheet.create({
   wrap: {
     flex: 1,
-    borderRadius: 14,
+    borderRadius: theme.radiusLg,
     overflow: "hidden",
-    backgroundColor: "#E2E8F0",
+    backgroundColor: theme.borderSubtle,
   },
   fallback: {
     flex: 1,
@@ -355,41 +207,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 18,
   },
-  pinToolbar: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    right: 10,
-    flexDirection: "row",
-    justifyContent: "center",
-  },
-  pinChip: {
-    marginHorizontal: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1.5,
-  },
-  pinChipOff: {
-    backgroundColor: "rgba(255,255,255,0.95)",
-    borderColor: "#CBD5E1",
-  },
-  pinChipOn: {
-    backgroundColor: theme.primary,
-    borderColor: theme.primary,
-  },
-  pinChipPressed: { opacity: 0.9 },
-  pinChipText: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: theme.text,
-  },
-  pinChipTextOn: {
-    color: theme.white,
-  },
   legend: {
     position: "absolute",
-    top: 54,
+    top: 10,
     start: 10,
     flexDirection: "row",
     alignItems: "center",
@@ -400,7 +220,7 @@ const styles = StyleSheet.create({
     maxWidth: "88%",
   },
   legendIcon: {
-    color: "#0EA5E9",
+    color: "#22C55E",
     fontSize: 14,
     fontWeight: "900",
     marginEnd: 6,
@@ -411,26 +231,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
-  pinHint: {
-    position: "absolute",
-    top: 96,
-    left: 10,
-    right: 10,
-    backgroundColor: "rgba(255,255,255,0.94)",
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-  },
-  pinHintText: {
-    color: theme.textMuted,
-    fontSize: 11,
-    textAlign: "center",
-    lineHeight: 15,
-    fontWeight: "600",
-  },
   banner: {
     position: "absolute",
-    bottom: 56,
+    bottom: 36,
     left: 8,
     right: 8,
     backgroundColor: "rgba(15, 23, 42, 0.82)",

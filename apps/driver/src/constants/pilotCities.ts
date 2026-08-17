@@ -1,4 +1,4 @@
-/** Pilot / geofenced service areas (Sudan MVP). Bounds match rider app. */
+/** Pilot / geofenced service area (Sudan MVP). Bounds match rider app. */
 
 export type ServiceBounds = {
   minLatitude: number;
@@ -16,42 +16,19 @@ export type PilotCity = {
   maxLatitudeDelta: number;
 };
 
+/** Union of former Khartoum / Omdurman / Bahri boxes. */
 export const PILOT_CITIES: PilotCity[] = [
   {
-    id: "khartoum",
-    idKey: "khartoum",
-    center: { latitude: 15.5007, longitude: 32.5599 },
+    id: "khartoum_metro",
+    idKey: "khartoum_metro",
+    center: { latitude: 15.58, longitude: 32.515 },
     bounds: {
       minLatitude: 15.42,
-      maxLatitude: 15.62,
-      minLongitude: 32.46,
-      maxLongitude: 32.62,
-    },
-    maxLatitudeDelta: 0.22,
-  },
-  {
-    id: "omdurman",
-    idKey: "omdurman",
-    center: { latitude: 15.65, longitude: 32.48 },
-    bounds: {
-      minLatitude: 15.56,
       maxLatitude: 15.74,
       minLongitude: 32.38,
-      maxLongitude: 32.52,
-    },
-    maxLatitudeDelta: 0.2,
-  },
-  {
-    id: "bahri",
-    idKey: "bahri",
-    center: { latitude: 15.56, longitude: 32.56 },
-    bounds: {
-      minLatitude: 15.48,
-      maxLatitude: 15.64,
-      minLongitude: 32.48,
       maxLongitude: 32.65,
     },
-    maxLatitudeDelta: 0.18,
+    maxLatitudeDelta: 0.38,
   },
 ];
 

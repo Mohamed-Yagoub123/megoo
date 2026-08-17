@@ -42,9 +42,17 @@ export function MainTabNavigator() {
         headerShown: false,
         tabBarActiveTintColor: theme.primary,
         tabBarInactiveTintColor: theme.textMuted,
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "700",
+          marginBottom: 2,
+        },
         tabBarStyle: {
-          borderTopColor: "#E2E8F0",
-          paddingTop: 4,
+          borderTopColor: theme.borderSubtle,
+          backgroundColor: theme.surfaceElevated,
+          paddingTop: 6,
+          height: 60,
+          ...theme.shadow.soft,
         },
       }}
     >

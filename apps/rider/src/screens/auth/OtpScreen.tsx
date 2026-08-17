@@ -6,16 +6,17 @@ import { useTranslation } from "react-i18next";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 
+import { PrimaryButton } from "../../components/ui/PrimaryButton";
 import { useAuth } from "../../context/AuthContext";
 import type { RootStackParamList } from "../../navigation/types";
 import { theme } from "../../theme";
+import { isValidOtp } from "../../utils/phone";
 
 export function OtpScreen() {
   const { t } = useTranslation();
@@ -23,6 +24,8 @@ export function OtpScreen() {
   const route = useRoute<RouteProp<RootStackParamList, "Otp">>();
   const { signIn } = useAuth();
   const [code, setCode] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
 
   React.useLayoutEffect(() => {
     navigation.setOptions({
@@ -31,10 +34,25 @@ export function OtpScreen() {
     });
   }, [navigation, t]);
 
-  const verify = () => {
-    if (code.trim().length < 4) return;
-    signIn(`jwt-${route.params.phone}-${code}`);
-    navigation.reset({ index: 0, routes: [{ name: "Main" }] });
+  const verify = async () => {
+    const trimmed = code.trim();
+    if (!isValidOtp(trimmed)) {
+      setError(t("auth_otp_invalid"));
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await signIn({
+        token: `rider-${route.params.phone}-${trimmed}`,
+        phone: route.params.phone,
+        isGuest: false,
+      });
+    } catch {
+      setError(t("auth_sign_in_failed"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -43,23 +61,30 @@ export function OtpScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.inner}>
+        <Text style={styles.heading}>{t("auth_otp_label")}</Text>
         <Text style={styles.sent}>
           {t("auth_otp_sent")} <Text style={styles.phone}>{route.params.phone}</Text>
         </Text>
-        <Text style={styles.label}>{t("auth_otp_label")}</Text>
         <TextInput
           value={code}
-          onChangeText={setCode}
+          onChangeText={(v) => {
+            setCode(v.replace(/[^\d]/g, ""));
+            if (error) setError(null);
+          }}
           keyboardType="number-pad"
+          textContentType="oneTimeCode"
           maxLength={8}
-          placeholder="••••••"
+          placeholder="••••"
           placeholderTextColor={theme.textMuted}
-          style={styles.input}
+          style={[styles.input, error ? styles.inputError : null]}
         />
-        <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={verify}>
-          <Text style={styles.btnText}>{t("auth_verify")}</Text>
-        </Pressable>
-        <Text style={styles.stub}>{t("auth_otp_stub")}</Text>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <PrimaryButton
+          label={t("auth_verify")}
+          onPress={() => void verify()}
+          loading={busy}
+          style={styles.btn}
+        />
       </View>
     </KeyboardAvoidingView>
   );
@@ -69,54 +94,50 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: theme.surface },
   inner: {
     flex: 1,
-    padding: 24,
-    paddingTop: 28,
+    padding: theme.space.lg,
+    paddingTop: 32,
+  },
+  heading: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: theme.text,
+    marginBottom: 8,
+    letterSpacing: -0.3,
   },
   sent: {
     fontSize: 14,
     color: theme.textMuted,
-    marginBottom: 20,
+    marginBottom: 24,
     lineHeight: 20,
   },
   phone: {
     fontWeight: "700",
     color: theme.text,
   },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: theme.text,
-    marginBottom: 8,
-  },
   input: {
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === "ios" ? 14 : 12,
-    fontSize: 22,
-    letterSpacing: 8,
+    borderWidth: 1.5,
+    borderColor: theme.border,
+    borderRadius: theme.radiusMd,
+    paddingHorizontal: 16,
+    paddingVertical: Platform.OS === "ios" ? 16 : 14,
+    fontSize: 26,
+    letterSpacing: 10,
     color: theme.text,
-    backgroundColor: theme.white,
+    backgroundColor: theme.surfaceElevated,
+    textAlign: "center",
+    ...theme.shadow.soft,
+  },
+  inputError: {
+    borderColor: theme.danger,
+  },
+  error: {
+    marginTop: 8,
+    color: theme.danger,
+    fontSize: 13,
+    fontWeight: "600",
     textAlign: "center",
   },
   btn: {
     marginTop: 28,
-    backgroundColor: theme.primary,
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: "center",
   },
-  btnText: {
-    color: theme.white,
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  stub: {
-    marginTop: 16,
-    fontSize: 12,
-    color: theme.textMuted,
-    fontStyle: "italic",
-  },
-  pressed: { opacity: 0.9 },
 });

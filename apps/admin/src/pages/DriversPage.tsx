@@ -45,7 +45,6 @@ export function DriversPage() {
   return (
     <div className="admin-page">
       <h1 className="admin-page__title">{t("page_drivers_title")}</h1>
-      <p className="admin-page__intro">{t("drivers_blurb")}</p>
 
       {err ? <p className="admin-page__error">{err}</p> : null}
 
@@ -107,8 +106,6 @@ export function DriversPage() {
           </table>
         </div>
       )}
-
-      <p className="admin-page__footer">{t("registry_dev_note")}</p>
     </div>
   );
 }

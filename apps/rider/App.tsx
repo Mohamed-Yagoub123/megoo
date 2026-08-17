@@ -34,7 +34,7 @@ export default function App() {
   const navigationTheme = React.useMemo(
     () => ({
       ...DefaultTheme,
-      colors: { ...DefaultTheme.colors, background: "#F8FAFC" },
+      colors: { ...DefaultTheme.colors, background: "#F4F7FB", primary: "#1E3A5F" },
     }),
     [],
   );

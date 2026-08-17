@@ -1,18 +1,9 @@
-import type { PilotCity } from "../constants/pilotCities";
+import { DEFAULT_PILOT_CITY_ID, type PilotCity } from "../constants/pilotCities";
 import { clampLatLng } from "./mapBounds";
 
-/** Maps API trip `city` label to pilot city id. */
-export function cityLabelToPilotCityId(cityLabel: string): string {
-  const norm = cityLabel.trim().toLowerCase();
-  if (norm.includes("omdurman") || norm.includes("أم درمان")) return "omdurman";
-  if (norm.includes("bahri") || norm.includes("بحري")) return "bahri";
-  if (norm.includes("khartoum") || norm.includes("خرطوم")) return "khartoum";
-  const map: Record<string, string> = {
-    khartoum: "khartoum",
-    omdurman: "omdurman",
-    bahri: "bahri",
-  };
-  return map[norm] ?? "khartoum";
+/** Maps API trip `city` label to the single metro pilot id. */
+export function cityLabelToPilotCityId(_cityLabel: string): string {
+  return DEFAULT_PILOT_CITY_ID;
 }
 
 function hashTripId(id: string): number {

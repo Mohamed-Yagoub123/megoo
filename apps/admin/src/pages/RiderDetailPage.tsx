@@ -61,7 +61,6 @@ export function RiderDetailPage() {
       </Link>
 
       <h1 className="admin-page__title">{rider.fullName}</h1>
-      <p className="admin-page__intro">{t("riders_detail_intro")}</p>
 
       <section className="admin-detail-section">
         <h2 className="admin-detail-section__title">{t("riders_section_profile")}</h2>

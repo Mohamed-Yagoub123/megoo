@@ -6,6 +6,7 @@ import { Alert, I18nManager, Pressable, ScrollView, StyleSheet, Text, View } fro
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { setAppLanguage } from "../../../i18n/config";
+import { useAuth } from "../../context/AuthContext";
 import { theme } from "../../theme";
 
 function stubAlert(t: (k: string) => string) {
@@ -43,6 +44,8 @@ function ProfileRow({ icon, label, onPress, value }: RowProps) {
 export function DriverProfileScreen() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation();
+  const { signOut, phone, isGuest } = useAuth();
+  const [signingOut, setSigningOut] = React.useState(false);
 
   const openSupportChat = () => {
     navigation.getParent()?.navigate("SupportChat" as never);
@@ -51,8 +54,9 @@ export function DriverProfileScreen() {
   const openDynamicPricing = () => {
     navigation.getParent()?.navigate("DynamicPricing" as never);
   };
-  const displayName = t("profile_name_fallback");
+  const displayName = isGuest ? t("profile_guest_name") : t("profile_name_fallback");
   const initial = displayName.charAt(0).toUpperCase();
+  const phoneLabel = isGuest ? t("profile_guest_phone") : phone || t("profile_phone_placeholder");
   const langLabel = i18n.language.startsWith("ar") ? t("toggle_ar") : t("toggle_en");
 
   const pickLanguage = () => {
@@ -63,17 +67,29 @@ export function DriverProfileScreen() {
     ]);
   };
 
+  const logout = () => {
+    Alert.alert(t("auth_sign_out_title"), t("auth_sign_out_body"), [
+      { text: t("common_cancel"), style: "cancel" },
+      {
+        text: t("profile_sign_out"),
+        style: "destructive",
+        onPress: () => {
+          setSigningOut(true);
+          void signOut().finally(() => setSigningOut(false));
+        },
+      },
+    ]);
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.screenTitle}>{t("profile_title")}</Text>
-
-        <View style={styles.hero}>
+        <View style={styles.heroCard}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initial}</Text>
           </View>
           <Text style={styles.heroName}>{displayName}</Text>
-          <Text style={styles.heroHint}>{t("profile_header_hint")}</Text>
+          <Text style={styles.heroPhone}>{phoneLabel}</Text>
         </View>
 
         <Text style={styles.sectionTitle}>{t("profile_vehicle_section")}</Text>
@@ -126,10 +142,16 @@ export function DriverProfileScreen() {
 
         <Pressable
           accessibilityRole="button"
-          style={({ pressed }) => [styles.signOut, pressed && styles.signOutPressed]}
-          onPress={() => stubAlert(t)}
+          disabled={signingOut}
+          style={({ pressed }) => [
+            styles.signOut,
+            (pressed || signingOut) && styles.signOutPressed,
+          ]}
+          onPress={logout}
         >
-          <Text style={styles.signOutText}>{t("profile_sign_out")}</Text>
+          <Text style={styles.signOutText}>
+            {signingOut ? t("auth_signing_out") : t("profile_sign_out")}
+          </Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
@@ -142,75 +164,71 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
   },
   scroll: {
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.space.md,
     paddingBottom: 40,
   },
-  screenTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: theme.text,
-    marginBottom: 16,
-    marginTop: 4,
-  },
-  hero: {
+  heroCard: {
     alignItems: "center",
-    marginBottom: 24,
-    paddingVertical: 8,
+    marginBottom: 20,
+    marginTop: 8,
+    paddingVertical: 22,
+    paddingHorizontal: 16,
+    borderRadius: theme.radiusLg,
+    backgroundColor: theme.primary,
+    ...theme.shadow.card,
   },
   avatar: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: theme.primary,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: theme.white,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
   },
   avatarText: {
-    color: theme.white,
-    fontSize: 36,
-    fontWeight: "700",
+    color: theme.primary,
+    fontSize: 34,
+    fontWeight: "800",
   },
   heroName: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: theme.text,
+    fontSize: 22,
+    fontWeight: "800",
+    color: theme.white,
   },
-  heroHint: {
-    fontSize: 12,
-    color: theme.textMuted,
-    textAlign: "center",
-    marginTop: 8,
-    paddingHorizontal: 16,
-    lineHeight: 17,
+  heroPhone: {
+    fontSize: 15,
+    color: theme.muted,
+    marginTop: 6,
   },
   sectionTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "700",
     color: theme.textMuted,
     marginBottom: 8,
-    marginTop: 8,
+    marginTop: 10,
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
   card: {
-    backgroundColor: theme.white,
-    borderRadius: 12,
+    backgroundColor: theme.surfaceElevated,
+    borderRadius: theme.radiusMd,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.borderSubtle,
     marginBottom: 8,
     overflow: "hidden",
+    ...theme.shadow.soft,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 14,
+    paddingVertical: 15,
     paddingHorizontal: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: theme.borderSubtle,
   },
   rowPressed: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: theme.primarySoft,
   },
   rowIcon: {
     marginEnd: 12,
@@ -232,11 +250,12 @@ const styles = StyleSheet.create({
   },
   signOut: {
     marginTop: 24,
-    paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 1,
+    paddingVertical: 15,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1.5,
     borderColor: theme.danger,
     alignItems: "center",
+    backgroundColor: theme.dangerSoft,
   },
   signOutPressed: {
     opacity: 0.88,

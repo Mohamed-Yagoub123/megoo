@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 export function DashboardPage() {
@@ -6,9 +7,6 @@ export function DashboardPage() {
   return (
     <div className="admin-page">
       <h1 className="admin-page__title">{t("page_dashboard_title")}</h1>
-      <p className="admin-page__intro">{t("dashboard_blurb")}</p>
-
-      <p className="admin-callout">{t("dashboard_inbound_support_note")}</p>
 
       <div className="admin-metrics">
         <article className="admin-card">
@@ -29,7 +27,20 @@ export function DashboardPage() {
         </article>
       </div>
 
-      <p className="admin-page__footer">{t("dashboard_footer")}</p>
+      <div className="admin-quick-links">
+        <Link to="/drivers" className="admin-quick-link">
+          <span className="admin-quick-link__title">{t("dashboard_quick_kyc_title")}</span>
+          <span className="admin-quick-link__sub">{t("dashboard_quick_kyc_sub")}</span>
+        </Link>
+        <Link to="/trips" className="admin-quick-link">
+          <span className="admin-quick-link__title">{t("dashboard_quick_trips_title")}</span>
+          <span className="admin-quick-link__sub">{t("dashboard_quick_trips_sub")}</span>
+        </Link>
+        <Link to="/support-chat" className="admin-quick-link">
+          <span className="admin-quick-link__title">{t("dashboard_quick_chat_title")}</span>
+          <span className="admin-quick-link__sub">{t("dashboard_quick_chat_sub")}</span>
+        </Link>
+      </div>
     </div>
   );
 }

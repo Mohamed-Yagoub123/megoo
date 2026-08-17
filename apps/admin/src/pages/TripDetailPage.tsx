@@ -157,7 +157,6 @@ export function TripDetailPage() {
 
       <section className="admin-detail-section">
         <h2 className="admin-detail-section__title">{t("trip_section_timeline")}</h2>
-        <p className="admin-page__intro admin-trip-tracking-hint">{t("trip_timeline_hint")}</p>
         <ol className="admin-trip-timeline">
           {trip.timeline.map((ev, i) => (
             <li key={`${ev.at}-${i}`}>

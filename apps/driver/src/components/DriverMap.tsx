@@ -15,10 +15,10 @@ type Props = {
 };
 
 function initialRegionForCity(city: PilotCity): Region {
-  const latD = Math.min(0.07, city.maxLatitudeDelta * 0.45);
+  const latD = Math.min(0.2, city.maxLatitudeDelta * 0.55);
   const lngD = Math.min(
-    0.07,
-    (city.bounds.maxLongitude - city.bounds.minLongitude) * 0.45,
+    0.2,
+    (city.bounds.maxLongitude - city.bounds.minLongitude) * 0.55,
   );
   return clampRegionToServiceArea(
     {
@@ -184,9 +184,9 @@ export function DriverMap({ city, requests }: Props) {
 const styles = StyleSheet.create({
   wrap: {
     flex: 1,
-    borderRadius: 14,
+    borderRadius: theme.radiusLg,
     overflow: "hidden",
-    backgroundColor: "#E2E8F0",
+    backgroundColor: theme.borderSubtle,
   },
   fallback: {
     flex: 1,

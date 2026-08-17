@@ -16,9 +16,10 @@ import { estimatedTripMinutesFromDistanceKm } from "../pricing/demoEta.js";
 export const demoRouter = Router();
 
 const CITY_LABEL: Record<string, string> = {
-  khartoum: "Khartoum",
-  omdurman: "Omdurman",
-  bahri: "Bahri",
+  khartoum_metro: "Khartoum metro",
+  khartoum: "Khartoum metro",
+  omdurman: "Khartoum metro",
+  bahri: "Khartoum metro",
 };
 
 demoRouter.post("/request-ride", (req, res) => {
@@ -35,7 +36,7 @@ demoRouter.post("/request-ride", (req, res) => {
   const cityKey = typeof body.cityKey === "string" ? body.cityKey.trim().toLowerCase() : "";
   const cityFromBody =
     typeof body.city === "string" && body.city.trim() ? body.city.trim() : null;
-  const city = CITY_LABEL[cityKey] ?? cityFromBody ?? "Khartoum";
+  const city = CITY_LABEL[cityKey] ?? cityFromBody ?? "Khartoum metro";
   const fareRaw = body.fareSdg;
   const fareSdg =
     typeof fareRaw === "number"

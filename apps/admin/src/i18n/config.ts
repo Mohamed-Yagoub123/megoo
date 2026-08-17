@@ -7,6 +7,8 @@ const resources = {
   en: {
     translation: {
       brand: "Megoo Admin",
+      brand_sub: "Operations",
+      sidebar_foot: "Sudan pilot · SDG · Stripe",
       doc_hint: "Product definition: EXECUTIVE_SUMMARY.md at repo root.",
 
       nav_dashboard: "Dashboard",
@@ -33,6 +35,12 @@ const resources = {
       dashboard_footer: "Numbers are placeholders until analytics pipeline exists.",
       dashboard_inbound_support_note:
         "Inbound support is in-app chat: riders and drivers use Profile → Help or Contact, and operators reply from Live chat here (requires services/api running).",
+      dashboard_quick_kyc_title: "Review KYC",
+      dashboard_quick_kyc_sub: "Driver documents",
+      dashboard_quick_trips_title: "Monitor trips",
+      dashboard_quick_trips_sub: "Live trip list",
+      dashboard_quick_chat_title: "Live support",
+      dashboard_quick_chat_sub: "Rider & driver chat",
 
       drivers_blurb:
         "Review licences, registration, and insurance. Pilot list is loaded from services/api — approve or reject with a note (stored in-memory until Postgres lands).",
@@ -160,7 +168,7 @@ const resources = {
         "Megoo Admin switches English ↔ Arabic for every screen. Arabic uses RTL layout automatically.",
       settings_lang_en: "English",
       settings_lang_ar: "Arabic",
-      settings_section_connection: "Backend connection (pilot)",
+      settings_section_connection: "Backend connection",
       settings_connection_intro:
         "These values come from your admin build env (Vite). Use the same API host:port Megoo Rider/Driver use (Expo log shows API base). Rider/driver demo routes have no token; admin trips require X-Admin-Token matching MEGOO_ADMIN_TOKEN.",
       settings_api_url_label: "Megoo API base URL",
@@ -171,9 +179,9 @@ const resources = {
       settings_section_marketplace: "Fare & marketplace",
       settings_marketplace_intro:
         "Surge bands and commission — read-only stubs until the pricing service is deployed.",
-      settings_surge_label: "Surge band (read-only stub)",
+      settings_surge_label: "Surge band",
       settings_surge_ph: "1.0 – 2.5×",
-      settings_commission_label: "Take rate display (read-only stub)",
+      settings_commission_label: "Take rate",
       settings_commission_ph: "3% platform commission",
       settings_section_notifications: "Alerts & notifications",
       settings_notifications_intro:
@@ -202,6 +210,8 @@ const resources = {
   ar: {
     translation: {
       brand: "ميجوو أدمن",
+      brand_sub: "التشغيل",
+      sidebar_foot: "تجريبي السودان · ج.س · Stripe",
       doc_hint: "تعريف المنتج: EXECUTIVE_SUMMARY.md في جذر المستودع.",
 
       nav_dashboard: "لوحة التحكم",
@@ -228,6 +238,12 @@ const resources = {
       dashboard_footer: "أرقام تجريبية حتى يكتمل تحليل البيانات.",
       dashboard_inbound_support_note:
         "الدعم الوارد عبر دردشة داخل التطبيق: الراكب والسائق يفتحان الحساب → مساعدة أو تواصل، والرد يكون من «دردشة مباشرة» هنا (يشترط تشغيل services/api).",
+      dashboard_quick_kyc_title: "مراجعة التحقق",
+      dashboard_quick_kyc_sub: "مستندات السائقين",
+      dashboard_quick_trips_title: "مراقبة الرحلات",
+      dashboard_quick_trips_sub: "قائمة الرحلات الحية",
+      dashboard_quick_chat_title: "دعم مباشر",
+      dashboard_quick_chat_sub: "دردشة الركاب والسائقين",
 
       drivers_blurb:
         "مراجعة الرخصة والتسجيل والتأمين. القائمة التجريبية تُحمَّل من الـ API — قبول أو رفض مع ملاحظة (مؤقتة في الذاكرة حتى يُستخدم Postgres).",
@@ -355,7 +371,7 @@ const resources = {
         "لوحة ميجوو تتبدّل بين الإنجليزية والعربية في كل الشاشات. العربية تفعّل اتجاه RTL تلقائياً.",
       settings_lang_en: "English",
       settings_lang_ar: "العربية",
-      settings_section_connection: "الاتصال بالخادم (تجريبي)",
+      settings_section_connection: "الاتصال بالخادم",
       settings_connection_intro:
         "القيم من بيئة بناء لوحة الإدارة (Vite). استخدم نفس host:port الذي يستهدفه رايدر/سائق ميجوو (سجل Expo يعرض عنوان API). مسارات التجربة للتطبيقين بدون رمز؛ رحلات الأدمن تتطلب X-Admin-Token يطابق MEGOO_ADMIN_TOKEN.",
       settings_api_url_label: "عنوان أساسي للـ API",
@@ -366,9 +382,9 @@ const resources = {
       settings_section_marketplace: "الأجرة والسوق",
       settings_marketplace_intro:
         "نطاق الذروة والعمولة — حقول للقراءة حتى يُنشر خدمة التسعير.",
-      settings_surge_label: "نطاق الذروة (تجريبي للقراءة)",
+      settings_surge_label: "نطاق الذروة",
       settings_surge_ph: "1.0 – 2.5×",
-      settings_commission_label: "عرض نسبة المنصة (تجريبي للقراءة)",
+      settings_commission_label: "نسبة المنصة",
       settings_commission_ph: "3٪ — عمولة المنصة",
       settings_section_notifications: "التنبيهات والإشعارات",
       settings_notifications_intro:

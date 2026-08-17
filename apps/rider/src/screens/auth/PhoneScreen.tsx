@@ -5,20 +5,22 @@ import { useTranslation } from "react-i18next";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 
+import { PrimaryButton } from "../../components/ui/PrimaryButton";
 import type { RootStackParamList } from "../../navigation/types";
 import { theme } from "../../theme";
+import { isValidPhone, normalizePhone } from "../../utils/phone";
 
 export function PhoneScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [phone, setPhone] = React.useState("+249");
+  const [error, setError] = React.useState<string | null>(null);
 
   React.useLayoutEffect(() => {
     navigation.setOptions({
@@ -28,9 +30,14 @@ export function PhoneScreen() {
   }, [navigation, t]);
 
   const submit = () => {
-    const trimmed = phone.trim();
-    if (trimmed.length < 8) return;
-    navigation.navigate("Otp", { phone: trimmed });
+    const normalized = normalizePhone(phone);
+    if (!isValidPhone(normalized)) {
+      setError(t("auth_phone_invalid"));
+      return;
+    }
+    setError(null);
+    setPhone(normalized);
+    navigation.navigate("Otp", { phone: normalized });
   };
 
   return (
@@ -39,20 +46,22 @@ export function PhoneScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.inner}>
-        <Text style={styles.label}>{t("auth_phone_label")}</Text>
+        <Text style={styles.heading}>{t("auth_phone_label")}</Text>
         <TextInput
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={(v) => {
+            setPhone(v);
+            if (error) setError(null);
+          }}
           keyboardType="phone-pad"
           autoComplete="tel"
+          textContentType="telephoneNumber"
           placeholder={t("auth_phone_placeholder")}
           placeholderTextColor={theme.textMuted}
-          style={styles.input}
+          style={[styles.input, error ? styles.inputError : null]}
         />
-        <Text style={styles.hint}>{t("auth_phone_hint")}</Text>
-        <Pressable style={({ pressed }) => [styles.btn, pressed && styles.pressed]} onPress={submit}>
-          <Text style={styles.btnText}>{t("auth_send_code")}</Text>
-        </Pressable>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <PrimaryButton label={t("auth_send_code")} onPress={submit} style={styles.btn} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -62,42 +71,37 @@ const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: theme.surface },
   inner: {
     flex: 1,
-    padding: 24,
-    paddingTop: 28,
+    padding: theme.space.lg,
+    paddingTop: 32,
   },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
+  heading: {
+    fontSize: 24,
+    fontWeight: "800",
     color: theme.text,
-    marginBottom: 8,
+    marginBottom: 18,
+    letterSpacing: -0.3,
   },
   input: {
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.OS === "ios" ? 14 : 12,
-    fontSize: 17,
+    borderWidth: 1.5,
+    borderColor: theme.border,
+    borderRadius: theme.radiusMd,
+    paddingHorizontal: 16,
+    paddingVertical: Platform.OS === "ios" ? 16 : 14,
+    fontSize: 18,
     color: theme.text,
-    backgroundColor: theme.white,
+    backgroundColor: theme.surfaceElevated,
+    ...theme.shadow.soft,
   },
-  hint: {
-    marginTop: 10,
+  inputError: {
+    borderColor: theme.danger,
+  },
+  error: {
+    marginTop: 8,
+    color: theme.danger,
     fontSize: 13,
-    color: theme.textMuted,
-    lineHeight: 18,
+    fontWeight: "600",
   },
   btn: {
     marginTop: 28,
-    backgroundColor: theme.primary,
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: "center",
   },
-  btnText: {
-    color: theme.white,
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  pressed: { opacity: 0.9 },
 });

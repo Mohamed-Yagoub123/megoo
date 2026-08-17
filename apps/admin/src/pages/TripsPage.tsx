@@ -82,13 +82,11 @@ export function TripsPage() {
   return (
     <div className="admin-page">
       <h1 className="admin-page__title">{t("page_trips_title")}</h1>
-      <p className="admin-page__intro">{t("trips_blurb")}</p>
 
       {err ? <p className="admin-page__error">{err}</p> : null}
 
       <section className="admin-detail-section admin-trip-leaders-block">
         <h2 className="admin-detail-section__title">{t("trips_leaderboard_title")}</h2>
-        <p className="admin-page__intro">{t("trips_leaderboard_intro")}</p>
         {leaders === null ? (
           <p>{t("registry_loading")}</p>
         ) : leaderErr ? (
@@ -135,7 +133,6 @@ export function TripsPage() {
 
       <section className="admin-detail-section">
         <h2 className="admin-detail-section__title">{t("trips_monitor_title")}</h2>
-        <p className="admin-page__intro">{t("trips_monitor_intro")}</p>
 
         <div className="admin-trip-filters">
           <label className="admin-trip-filter">
@@ -212,8 +209,6 @@ export function TripsPage() {
           </div>
         )}
       </section>
-
-      <p className="admin-page__footer">{t("trips_registry_footer")}</p>
     </div>
   );
 }

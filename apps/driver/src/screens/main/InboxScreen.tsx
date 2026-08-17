@@ -17,10 +17,15 @@ export function InboxScreen() {
         data={MOCK_INBOX}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="button"
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            style={({ pressed }) => [
+              styles.row,
+              item.unread && styles.rowUnread,
+              pressed && styles.rowPressed,
+            ]}
           >
             <View style={styles.rowTop}>
               <Text style={styles.title} numberOfLines={1}>
@@ -34,10 +39,7 @@ export function InboxScreen() {
             {item.unread ? <View style={styles.unreadDot} /> : null}
           </Pressable>
         )}
-        ListEmptyComponent={
-          <Text style={styles.empty}>{t("inbox_empty")}</Text>
-        }
-        ListFooterComponent={<Text style={styles.footer}>{t("inbox_stub_footer")}</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>{t("inbox_empty")}</Text>}
       />
     </SafeAreaView>
   );
@@ -49,30 +51,35 @@ const styles = StyleSheet.create({
     backgroundColor: theme.surface,
   },
   screenTitle: {
-    fontSize: 22,
-    fontWeight: "700",
+    fontSize: 28,
+    fontWeight: "800",
     color: theme.text,
-    marginBottom: 12,
+    marginBottom: 14,
     marginTop: 4,
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.space.md,
+    letterSpacing: -0.4,
   },
   list: {
-    paddingHorizontal: 16,
+    paddingHorizontal: theme.space.md,
     paddingBottom: 32,
     flexGrow: 1,
   },
   row: {
-    backgroundColor: theme.white,
-    borderRadius: 12,
+    backgroundColor: theme.surfaceElevated,
+    borderRadius: theme.radiusMd,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.borderSubtle,
     padding: 14,
     marginBottom: 10,
     position: "relative",
+    ...theme.shadow.soft,
+  },
+  rowUnread: {
+    borderColor: "rgba(30, 58, 95, 0.22)",
+    backgroundColor: theme.primarySoft,
   },
   rowPressed: {
     opacity: 0.92,
-    backgroundColor: "#F8FAFC",
   },
   rowTop: {
     flexDirection: "row",
@@ -91,6 +98,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: theme.textMuted,
     marginStart: 8,
+    fontWeight: "600",
   },
   preview: {
     fontSize: 14,
@@ -111,13 +119,5 @@ const styles = StyleSheet.create({
     color: theme.textMuted,
     marginTop: 32,
     fontSize: 15,
-  },
-  footer: {
-    fontSize: 12,
-    color: theme.textMuted,
-    textAlign: "center",
-    marginTop: 8,
-    lineHeight: 17,
-    paddingHorizontal: 8,
   },
 });

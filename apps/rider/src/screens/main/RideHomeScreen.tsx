@@ -16,61 +16,32 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { RideMap, type MapPinMode } from "../../components/RideMap";
+import { RideMap } from "../../components/RideMap";
 import { filterDropoffSuggestions } from "../../constants/dropoffSuggestions";
-import {
-  DEFAULT_PILOT_CITY_ID,
-  getPilotCityById,
-  PILOT_CITIES,
-  type PilotCity,
-} from "../../constants/pilotCities";
+import { DEFAULT_PILOT_CITY_ID, getPilotCityById } from "../../constants/pilotCities";
 import { useNearbyDriversMock } from "../../hooks/useNearbyDriversMock";
 import { usePickupAddress } from "../../hooks/usePickupAddress";
 import { DEMO_RIDER_ID, requestDemoRide } from "../../lib/demoRideApi";
 import type { HomeStackParamList } from "../../navigation/types";
 import { theme } from "../../theme";
-import { clampLatLng } from "../../utils/mapBounds";
-import { reverseGeocodeLabel } from "../../utils/reverseGeocodeLabel";
 
 export function RideHomeScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
   const [dropoff, setDropoff] = React.useState("");
   const [fare, setFare] = React.useState("450");
-  const [cityId, setCityId] = React.useState(DEFAULT_PILOT_CITY_ID);
   const [submitting, setSubmitting] = React.useState(false);
   const [dropSuggestionsOpen, setDropSuggestionsOpen] = React.useState(false);
   const blurDropTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [pinMode, setPinMode] = React.useState<MapPinMode>("pickup");
-  const [dropoffCoord, setDropoffCoord] = React.useState<{
-    latitude: number;
-    longitude: number;
-  } | null>(null);
 
-  const pilotCity = React.useMemo(() => getPilotCityById(cityId), [cityId]);
+  const pilotCity = React.useMemo(() => getPilotCityById(DEFAULT_PILOT_CITY_ID), []);
   const drivers = useNearbyDriversMock(pilotCity);
   const {
     pickupLabel,
     setPickupLabel,
     status: pickupStatus,
-    pickupCoord,
     refresh: refreshPickup,
-    applyPickupPin,
   } = usePickupAddress(pilotCity);
-
-  const applyDropoffPin = React.useCallback(
-    async (lat: number, lng: number) => {
-      const c = clampLatLng(lat, lng, pilotCity.bounds);
-      setDropoffCoord(c);
-      const label = await reverseGeocodeLabel(c.latitude, c.longitude);
-      setDropoff(label);
-    },
-    [pilotCity.bounds],
-  );
-
-  React.useEffect(() => {
-    setDropoffCoord(null);
-  }, [cityId]);
 
   const dropSuggestions = React.useMemo(
     () => filterDropoffSuggestions(pilotCity.id, dropoff),
@@ -79,11 +50,6 @@ export function RideHomeScreen() {
 
   const showDropSuggestions =
     dropSuggestionsOpen && dropoff.trim().length >= 1 && dropSuggestions.length > 0;
-
-  const cityLabel = React.useCallback(
-    (c: PilotCity) => t(`city_${c.idKey}`),
-    [t],
-  );
 
   const clearBlurTimer = React.useCallback(() => {
     if (blurDropTimer.current) {
@@ -128,39 +94,13 @@ export function RideHomeScreen() {
       <StatusBar style="light" />
 
       <View style={styles.cityBar}>
+        <Text style={styles.brandMini}>Megoo</Text>
         <Text style={styles.cityTitle}>{t("ride_city_title")}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-          {PILOT_CITIES.map((c) => {
-            const selected = c.id === cityId;
-            return (
-              <Pressable
-                key={c.id}
-                accessibilityRole="button"
-                onPress={() => setCityId(c.id)}
-                style={({ pressed }) => [
-                  styles.chip,
-                  selected ? styles.chipOn : styles.chipOff,
-                  pressed && styles.chipPressed,
-                ]}
-              >
-                <Text style={[styles.chipText, selected && styles.chipTextOn]}>{cityLabel(c)}</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <Text style={styles.cityName}>{t(`city_${pilotCity.idKey}`)}</Text>
       </View>
 
       <View style={styles.mapOuter}>
-        <RideMap
-          city={pilotCity}
-          drivers={drivers}
-          pickupCoord={pickupCoord}
-          dropoffCoord={dropoffCoord}
-          pinMode={pinMode}
-          onPinModeChange={setPinMode}
-          onApplyPickup={(coord) => void applyPickupPin(coord.latitude, coord.longitude)}
-          onApplyDropoff={(coord) => void applyDropoffPin(coord.latitude, coord.longitude)}
-        />
+        <RideMap city={pilotCity} drivers={drivers} />
       </View>
 
       <ScrollView
@@ -168,12 +108,13 @@ export function RideHomeScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         nestedScrollEnabled
+        showsVerticalScrollIndicator={false}
       >
+        <View style={styles.sheetHandle} />
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t("ride_where_to")}</Text>
 
           <Text style={styles.fieldLabel}>{t("ride_pickup")}</Text>
-          <Text style={styles.pickupLiveHint}>{t("ride_pickup_live_hint")}</Text>
 
           {pickupStatus === "loading" ? (
             <View style={styles.pickupLoadingRow}>
@@ -266,7 +207,6 @@ export function RideHomeScreen() {
             placeholderTextColor={theme.textMuted}
             style={styles.field}
           />
-          <Text style={styles.fareHint}>{t("ride_fare_hint")}</Text>
 
           <Pressable
             style={({ pressed }) => [
@@ -292,73 +232,71 @@ export function RideHomeScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: theme.primary,
+    backgroundColor: theme.primaryDeep,
   },
   cityBar: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 8,
+    paddingHorizontal: theme.space.md,
+    paddingTop: 2,
+    paddingBottom: 10,
+  },
+  brandMini: {
+    color: theme.white,
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: 0.3,
+    marginBottom: 10,
   },
   cityTitle: {
-    color: theme.muted,
-    fontSize: 12,
+    color: theme.mutedSoft,
+    fontSize: 11,
     fontWeight: "700",
-    marginBottom: 8,
+    marginBottom: 4,
     textTransform: "uppercase",
-    letterSpacing: 0.6,
+    letterSpacing: 0.8,
   },
-  chipsRow: {
-    flexDirection: "row",
-    paddingRight: 8,
-  },
-  chip: {
-    marginRight: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  chipOff: {
-    borderColor: "rgba(255,255,255,0.45)",
-    backgroundColor: "transparent",
-  },
-  chipOn: {
-    borderColor: theme.white,
-    backgroundColor: theme.white,
-  },
-  chipPressed: { opacity: 0.9 },
-  chipText: {
+  cityName: {
     color: theme.white,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "700",
-  },
-  chipTextOn: {
-    color: theme.primary,
   },
   mapOuter: {
-    height: 240,
-    marginHorizontal: 16,
-    marginBottom: 4,
+    height: 280,
+    marginHorizontal: theme.space.md,
+    marginBottom: 0,
+    borderRadius: theme.radiusLg,
+    overflow: "hidden",
+    ...theme.shadow.soft,
   },
   scrollArea: {
     flex: 1,
+    marginTop: 12,
     backgroundColor: theme.surface,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: theme.radiusXl,
+    borderTopRightRadius: theme.radiusXl,
   },
   scrollContent: {
-    paddingBottom: 32,
+    paddingBottom: 36,
+  },
+  sheetHandle: {
+    alignSelf: "center",
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: theme.border,
+    marginTop: 10,
+    marginBottom: 4,
   },
   card: {
     paddingHorizontal: 20,
-    paddingTop: 22,
+    paddingTop: 14,
     paddingBottom: 28,
   },
   cardTitle: {
-    fontSize: 20,
-    fontWeight: "700",
+    fontSize: 22,
+    fontWeight: "800",
     color: theme.text,
     marginBottom: 18,
+    letterSpacing: -0.3,
   },
   fieldLabel: {
     fontSize: 13,
@@ -369,12 +307,6 @@ const styles = StyleSheet.create({
   },
   dropLabel: {
     marginTop: 14,
-  },
-  pickupLiveHint: {
-    fontSize: 12,
-    color: theme.textMuted,
-    marginBottom: 8,
-    lineHeight: 17,
   },
   pickupLoadingRow: {
     flexDirection: "row",
@@ -394,39 +326,39 @@ const styles = StyleSheet.create({
   },
   field: {
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
+    borderColor: theme.border,
+    borderRadius: theme.radiusMd,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 13,
     fontSize: 16,
     color: theme.text,
-    backgroundColor: theme.white,
+    backgroundColor: theme.surfaceElevated,
     marginBottom: 4,
   },
   fieldPickup: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
+    borderColor: theme.border,
+    borderRadius: theme.radiusMd,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 13,
     fontSize: 16,
     color: theme.text,
-    backgroundColor: theme.white,
+    backgroundColor: theme.surfaceElevated,
     marginBottom: 4,
     minHeight: 48,
     textAlignVertical: "top",
   },
   fieldReadonly: {
-    backgroundColor: "#F1F5F9",
+    backgroundColor: theme.primarySoft,
     color: theme.text,
   },
   pickupRefresh: {
     justifyContent: "center",
     paddingHorizontal: 12,
     paddingVertical: 12,
-    borderRadius: 10,
-    backgroundColor: "#E0E7EF",
+    borderRadius: theme.radiusMd,
+    backgroundColor: theme.primarySoft,
     marginBottom: 4,
   },
   pickupRefreshPressed: { opacity: 0.88 },
@@ -437,7 +369,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     fontSize: 12,
-    color: "#B45309",
+    color: theme.warning,
     lineHeight: 17,
     marginBottom: 6,
   },
@@ -449,60 +381,60 @@ const styles = StyleSheet.create({
   },
   suggestPanel: {
     borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    backgroundColor: theme.white,
+    borderColor: theme.border,
+    borderRadius: theme.radiusMd,
+    backgroundColor: theme.surfaceElevated,
     marginBottom: 10,
     overflow: "hidden",
     maxHeight: 220,
+    ...theme.shadow.soft,
   },
   suggestRow: {
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E2E8F0",
+    borderBottomColor: theme.borderSubtle,
   },
   suggestRowPressed: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: theme.primarySoft,
   },
   suggestRowText: {
     fontSize: 15,
     color: theme.text,
   },
   suggested: {
-    marginTop: 12,
+    marginTop: 14,
     marginBottom: 8,
-    padding: 12,
-    backgroundColor: "#E0E7EF",
-    borderRadius: 10,
+    padding: 14,
+    backgroundColor: theme.primarySoft,
+    borderRadius: theme.radiusMd,
+    borderWidth: 1,
+    borderColor: "rgba(30, 58, 95, 0.12)",
   },
   suggestedLabel: {
     fontSize: 12,
     color: theme.textMuted,
     marginBottom: 4,
+    fontWeight: "600",
   },
   suggestedValue: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 18,
+    fontWeight: "800",
     color: theme.primary,
   },
-  fareHint: {
-    fontSize: 12,
-    color: theme.textMuted,
-    marginTop: 6,
-    marginBottom: 8,
-  },
   cta: {
-    marginTop: 16,
+    marginTop: 18,
     backgroundColor: theme.primary,
-    paddingVertical: 15,
-    borderRadius: 12,
+    paddingVertical: 16,
+    borderRadius: theme.radiusMd,
     alignItems: "center",
+    ...theme.shadow.soft,
   },
   ctaText: {
     color: theme.white,
     fontSize: 16,
     fontWeight: "700",
+    letterSpacing: 0.2,
   },
   ctaDisabled: { opacity: 0.75 },
   pressed: { opacity: 0.92 },

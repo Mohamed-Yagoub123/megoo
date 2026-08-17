@@ -86,15 +86,12 @@ export function TripRouteMapScreen() {
           <Text style={styles.webTitle}>{t("driver_map_web_title")}</Text>
           <Text style={styles.webSub}>{t("driver_map_web_sub")}</Text>
           {showKmEta ? (
-            <>
-              <Text style={styles.sheetKmEta}>
-                {t("driver_open_trip_km_min", {
-                  km: formatKmForUi(distanceKm as number),
-                  min: estimatedTripMinutes as number,
-                })}
-              </Text>
-              <Text style={styles.sheetEtaNote}>{t("driver_open_trip_eta_note")}</Text>
-            </>
+            <Text style={styles.sheetKmEta}>
+              {t("driver_open_trip_km_min", {
+                km: formatKmForUi(distanceKm as number),
+                min: estimatedTripMinutes as number,
+              })}
+            </Text>
           ) : null}
           <Pressable style={styles.doneBtn} onPress={onDone}>
             <Text style={styles.doneBtnText}>{t("trip_map_done")}</Text>
@@ -145,17 +142,13 @@ export function TripRouteMapScreen() {
           {t("trip_map_fare")}: <Text style={styles.fareAmt}>{fareSdg} SDG</Text>
         </Text>
         {showKmEta ? (
-          <>
-            <Text style={styles.sheetKmEta}>
-              {t("driver_open_trip_km_min", {
-                km: formatKmForUi(distanceKm as number),
-                min: estimatedTripMinutes as number,
-              })}
-            </Text>
-            <Text style={styles.sheetEtaNote}>{t("driver_open_trip_eta_note")}</Text>
-          </>
+          <Text style={styles.sheetKmEta}>
+            {t("driver_open_trip_km_min", {
+              km: formatKmForUi(distanceKm as number),
+              min: estimatedTripMinutes as number,
+            })}
+          </Text>
         ) : null}
-        <Text style={styles.hint}>{t("trip_map_demo_hint")}</Text>
         <Pressable style={({ pressed }) => [styles.doneBtn, pressed && styles.doneBtnPressed]} onPress={onDone}>
           <Text style={styles.doneBtnText}>{t("trip_map_done")}</Text>
         </Pressable>
@@ -218,19 +211,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: theme.text,
-    marginBottom: 4,
-  },
-  sheetEtaNote: {
-    fontSize: 12,
-    color: theme.textMuted,
-    lineHeight: 17,
-    marginBottom: 10,
-  },
-  hint: {
-    fontSize: 12,
-    color: theme.textMuted,
-    lineHeight: 17,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   doneBtn: {
     backgroundColor: theme.primary,

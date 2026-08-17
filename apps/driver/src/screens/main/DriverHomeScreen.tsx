@@ -17,8 +17,6 @@ import { DriverMap } from "../../components/DriverMap";
 import {
   DEFAULT_PILOT_CITY_ID,
   getPilotCityById,
-  PILOT_CITIES,
-  type PilotCity,
 } from "../../constants/pilotCities";
 import { useMockOpenRequests } from "../../hooks/useMockOpenRequests";
 import {
@@ -46,29 +44,19 @@ const DRIVER_PRICE_OPINION_KEYS = [
   { key: "ask_more_large", labelKey: "driver_demo_price_opinion_large" },
 ] as const;
 
-const CITY_NAME_BY_PILOT_ID: Record<string, string> = {
-  khartoum: "Khartoum",
-  omdurman: "Omdurman",
-  bahri: "Bahri",
-};
-
 export function DriverHomeScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NativeStackNavigationProp<DriverHomeStackParamList>>();
   const [online, setOnline] = React.useState(false);
-  const [cityId, setCityId] = React.useState(DEFAULT_PILOT_CITY_ID);
   const [openTrips, setOpenTrips] = React.useState<DemoOpenTripRow[]>([]);
   const [openTripsPollFailed, setOpenTripsPollFailed] = React.useState(false);
   const [acceptingId, setAcceptingId] = React.useState<string | null>(null);
   const [opinionBusyKey, setOpinionBusyKey] = React.useState<string | null>(null);
 
-  const pilotCity = React.useMemo(() => getPilotCityById(cityId), [cityId]);
+  const pilotCity = React.useMemo(() => getPilotCityById(DEFAULT_PILOT_CITY_ID), []);
   const requests = useMockOpenRequests(pilotCity, 4);
 
-  const visibleOpen = React.useMemo(() => {
-    const want = CITY_NAME_BY_PILOT_ID[pilotCity.id];
-    return openTrips.filter((tr) => tr.city === want);
-  }, [openTrips, pilotCity.id]);
+  const visibleOpen = openTrips;
 
   React.useEffect(() => {
     if (!online) {
@@ -138,41 +126,19 @@ export function DriverHomeScreen() {
       .finally(() => setAcceptingId(null));
   };
 
-  const cityLabel = React.useCallback(
-    (c: PilotCity) => t(`city_${c.idKey}`),
-    [t],
-  );
-
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView
         style={styles.pageScroll}
         contentContainerStyle={styles.pageScrollContent}
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
+          <Text style={styles.brandMini}>Megoo</Text>
           <Text style={styles.screenTitle}>{t("driver_home_title")}</Text>
           <Text style={styles.cityTitle}>{t("driver_pilot_city_title")}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-            {PILOT_CITIES.map((c) => {
-              const selected = c.id === cityId;
-              return (
-                <Pressable
-                  key={c.id}
-                  accessibilityRole="button"
-                  onPress={() => setCityId(c.id)}
-                  style={({ pressed }) => [
-                    styles.chip,
-                    selected ? styles.chipOn : styles.chipOff,
-                    pressed && styles.chipPressed,
-                  ]}
-                >
-                  <Text style={[styles.chipText, selected && styles.chipTextOn]}>{cityLabel(c)}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+          <Text style={styles.cityName}>{t(`city_${pilotCity.idKey}`)}</Text>
         </View>
 
         <View style={styles.mapOuter}>
@@ -183,11 +149,11 @@ export function DriverHomeScreen() {
           <View style={[styles.statusCard, online ? styles.statusCardOn : styles.statusCardOff]}>
             <View style={styles.statusTop}>
               <View style={[styles.dot, online ? styles.dotOn : styles.dotOff]} />
-              <Text style={styles.statusLabel}>
+              <Text style={[styles.statusLabel, online && styles.statusLabelOn]}>
                 {online ? t("driver_home_status_online") : t("driver_home_status_offline")}
               </Text>
             </View>
-            <Text style={styles.statusHint}>
+            <Text style={[styles.statusHint, online && styles.statusHintOn]}>
               {online ? t("driver_home_hint_online") : t("driver_home_hint_offline")}
             </Text>
             <Pressable
@@ -210,14 +176,9 @@ export function DriverHomeScreen() {
             {!online ? (
               <Text style={styles.demoOpenEmpty}>{t("driver_demo_open_offline")}</Text>
             ) : visibleOpen.length === 0 ? (
-              <>
-                <Text style={styles.demoOpenEmpty}>
-                  {openTripsPollFailed ? t("driver_demo_open_api_error") : t("driver_demo_open_empty")}
-                </Text>
-                {openTripsPollFailed ? (
-                  <Text style={styles.demoOpenDebug}>{t("driver_demo_open_api_hint")}</Text>
-                ) : null}
-              </>
+              <Text style={styles.demoOpenEmpty}>
+                {openTripsPollFailed ? t("driver_demo_open_api_error") : t("driver_demo_open_empty")}
+              </Text>
             ) : (
               visibleOpen.map((tr) => {
                   const riderReady = tr.riderChosenOfferId != null;
@@ -236,15 +197,12 @@ export function DriverHomeScreen() {
                         {tr.riderName} · {tr.city}
                       </Text>
                       {km !== null && etaMin !== null ? (
-                        <>
-                          <Text style={styles.demoTripKmEta}>
-                            {t("driver_open_trip_km_min", {
-                              km: formatKmForUi(km),
-                              min: etaMin,
-                            })}
-                          </Text>
-                          <Text style={styles.demoTripEtaNote}>{t("driver_open_trip_eta_note")}</Text>
-                        </>
+                        <Text style={styles.demoTripKmEta}>
+                          {t("driver_open_trip_km_min", {
+                            km: formatKmForUi(km),
+                            min: etaMin,
+                          })}
+                        </Text>
                       ) : null}
                       <Text style={styles.demoOpenQuote}>
                         {t("driver_demo_rider_quoted")}: <Text style={styles.demoOpenQuoteBold}>{quote} SDG</Text>
@@ -322,85 +280,78 @@ export function DriverHomeScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: theme.surface,
+    backgroundColor: theme.primaryDeep,
   },
   pageScroll: {
     flex: 1,
   },
   pageScrollContent: {
     flexGrow: 1,
-    paddingBottom: 24,
+    paddingBottom: 28,
   },
   header: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 8,
+    paddingHorizontal: theme.space.md,
+    paddingTop: 2,
+    paddingBottom: 10,
+  },
+  brandMini: {
+    color: theme.white,
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: 0.3,
+    marginBottom: 6,
   },
   screenTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: theme.text,
-    marginBottom: 8,
-    marginTop: 4,
+    fontSize: 24,
+    fontWeight: "800",
+    color: theme.white,
+    marginBottom: 12,
+    letterSpacing: -0.3,
   },
   cityTitle: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
-    color: theme.textMuted,
-    marginBottom: 8,
+    color: theme.mutedSoft,
+    marginBottom: 4,
     textTransform: "uppercase",
-    letterSpacing: 0.6,
+    letterSpacing: 0.8,
   },
-  chipsRow: {
-    flexDirection: "row",
-    paddingEnd: 8,
-    gap: 8,
-  },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  chipOff: {
-    borderColor: "#CBD5E1",
-    backgroundColor: theme.white,
-  },
-  chipOn: {
-    borderColor: theme.primary,
-    backgroundColor: theme.primary,
-  },
-  chipPressed: { opacity: 0.9 },
-  chipText: {
-    color: theme.text,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  chipTextOn: {
+  cityName: {
     color: theme.white,
+    fontSize: 15,
+    fontWeight: "700",
   },
   mapOuter: {
-    height: 240,
-    marginHorizontal: 16,
-    marginBottom: 8,
+    height: 260,
+    marginHorizontal: theme.space.md,
+    marginBottom: 0,
+    borderRadius: theme.radiusLg,
+    overflow: "hidden",
+    ...theme.shadow.soft,
   },
   footer: {
-    paddingHorizontal: 16,
+    marginTop: 12,
+    paddingHorizontal: theme.space.md,
+    paddingTop: 18,
     paddingBottom: 16,
+    backgroundColor: theme.surface,
+    borderTopLeftRadius: theme.radiusXl,
+    borderTopRightRadius: theme.radiusXl,
   },
   statusCard: {
-    borderRadius: 14,
+    borderRadius: theme.radiusMd,
     padding: 16,
-    marginBottom: 14,
+    marginBottom: 16,
     borderWidth: 1,
+    ...theme.shadow.soft,
   },
   statusCardOn: {
-    backgroundColor: "rgba(34, 197, 94, 0.12)",
-    borderColor: "rgba(34, 197, 94, 0.35)",
+    backgroundColor: theme.primary,
+    borderColor: theme.primary,
   },
   statusCardOff: {
-    backgroundColor: theme.white,
-    borderColor: "#E2E8F0",
+    backgroundColor: theme.surfaceElevated,
+    borderColor: theme.borderSubtle,
   },
   statusTop: {
     flexDirection: "row",
@@ -414,7 +365,7 @@ const styles = StyleSheet.create({
     marginEnd: 8,
   },
   dotOn: {
-    backgroundColor: theme.success,
+    backgroundColor: "#5EEAD4",
   },
   dotOff: {
     backgroundColor: theme.textMuted,
@@ -424,22 +375,30 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: theme.text,
   },
+  statusLabelOn: {
+    color: theme.white,
+  },
   statusHint: {
     fontSize: 14,
     color: theme.textMuted,
     lineHeight: 20,
     marginBottom: 14,
   },
+  statusHintOn: {
+    color: theme.muted,
+  },
   primaryBtn: {
     alignItems: "center",
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: theme.radiusMd,
   },
   primaryBtnOk: {
     backgroundColor: theme.primary,
   },
   primaryBtnDanger: {
-    backgroundColor: theme.danger,
+    backgroundColor: "rgba(255,255,255,0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
   },
   primaryBtnPressed: {
     opacity: 0.9,
@@ -455,13 +414,14 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: theme.white,
-    borderRadius: 12,
+    backgroundColor: theme.surfaceElevated,
+    borderRadius: theme.radiusMd,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.borderSubtle,
     paddingVertical: 14,
     paddingHorizontal: 12,
     alignItems: "center",
+    ...theme.shadow.soft,
   },
   statValue: {
     fontSize: 22,
@@ -476,40 +436,37 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   demoOpenSection: {
-    marginBottom: 14,
+    marginBottom: 16,
   },
   demoOpenTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "700",
     color: theme.textMuted,
-    marginBottom: 8,
+    marginBottom: 10,
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
   demoOpenEmpty: {
     fontSize: 14,
     color: theme.textMuted,
     paddingVertical: 8,
-  },
-  demoOpenDebug: {
-    fontSize: 12,
-    color: theme.textMuted,
-    lineHeight: 18,
-    marginTop: 2,
+    lineHeight: 20,
   },
   demoOpenCard: {
-    backgroundColor: theme.white,
-    borderRadius: 12,
+    backgroundColor: theme.surfaceElevated,
+    borderRadius: theme.radiusMd,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 12,
-    marginBottom: 10,
+    borderColor: theme.borderSubtle,
+    padding: 14,
+    marginBottom: 12,
+    ...theme.shadow.soft,
   },
   demoOpenRoute: {
-    fontSize: 15,
-    fontWeight: "700",
+    fontSize: 16,
+    fontWeight: "800",
     color: theme.text,
     marginBottom: 6,
+    letterSpacing: -0.2,
   },
   demoOpenMeta: {
     fontSize: 13,
@@ -520,22 +477,17 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "700",
     color: theme.text,
-    marginBottom: 4,
-  },
-  demoTripEtaNote: {
-    fontSize: 11,
-    color: theme.textMuted,
     marginBottom: 10,
-    lineHeight: 15,
   },
   demoOpenQuote: {
     fontSize: 14,
     color: theme.text,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   demoOpenQuoteBold: {
     fontWeight: "800",
     color: theme.primary,
+    fontSize: 16,
   },
   demoOpinionSectionTitle: {
     fontSize: 12,
@@ -554,10 +506,10 @@ const styles = StyleSheet.create({
   demoOpinionChip: {
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderRadius: theme.radiusSm,
+    borderWidth: 1.5,
     borderColor: theme.primary,
-    backgroundColor: theme.white,
+    backgroundColor: theme.primarySoft,
     minWidth: 88,
     alignItems: "center",
   },
@@ -575,11 +527,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   demoAcceptBtn: {
-    alignSelf: "flex-start",
+    alignSelf: "stretch",
+    alignItems: "center",
     backgroundColor: theme.primary,
     paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 13,
+    borderRadius: theme.radiusMd,
   },
   demoAcceptBtnDisabled: {
     backgroundColor: "#94A3B8",
@@ -588,7 +541,7 @@ const styles = StyleSheet.create({
   demoAcceptBtnBusy: { opacity: 0.85 },
   demoAcceptBtnText: {
     color: theme.white,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "700",
   },
 });

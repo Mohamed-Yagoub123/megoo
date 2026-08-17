@@ -1,4 +1,7 @@
 export type RootStackParamList = {
+  Welcome: undefined;
+  Phone: undefined;
+  Otp: { phone: string };
   Main: undefined;
   SupportChat: undefined;
   DynamicPricing: undefined;

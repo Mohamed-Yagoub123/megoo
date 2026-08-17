@@ -6,6 +6,7 @@ import { I18nManager, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { loadStoredLanguage } from "./i18n/config";
+import { AuthProvider } from "./src/context/AuthContext";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 
 void SplashScreen.preventAutoHideAsync();
@@ -33,7 +34,7 @@ export default function App() {
   const navigationTheme = React.useMemo(
     () => ({
       ...DefaultTheme,
-      colors: { ...DefaultTheme.colors, background: "#F8FAFC" },
+      colors: { ...DefaultTheme.colors, background: "#F4F7FB", primary: "#1E3A5F" },
     }),
     [],
   );
@@ -47,9 +48,11 @@ export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <NavigationContainer theme={navigationTheme} direction={navDirection}>
-          <RootNavigator />
-        </NavigationContainer>
+        <AuthProvider>
+          <NavigationContainer theme={navigationTheme} direction={navDirection}>
+            <RootNavigator />
+          </NavigationContainer>
+        </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

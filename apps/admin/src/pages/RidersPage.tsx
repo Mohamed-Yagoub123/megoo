@@ -33,7 +33,6 @@ export function RidersPage() {
   return (
     <div className="admin-page">
       <h1 className="admin-page__title">{t("page_riders_title")}</h1>
-      <p className="admin-page__intro">{t("riders_blurb")}</p>
 
       {err ? <p className="admin-page__error">{err}</p> : null}
 
@@ -87,8 +86,6 @@ export function RidersPage() {
           </table>
         </div>
       )}
-
-      <p className="admin-page__footer">{t("registry_dev_note")}</p>
     </div>
   );
 }
